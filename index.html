@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="hi"><head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>मारुति RHD कार ड्राइविंग प्रशिक्षण सिम्युलेटर | Indian Driving Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&amp;family=Noto+Sans+Devanagari:wght@400;600;700;800&amp;display=swap" rel="stylesheet" />
+    
+<link rel="stylesheet" href="style.css" /></head>
+<body>
+
+<!-- 1. WINDSHIELD VIEW (Maruti Bonnet + Tire Red Dots + Road + Traffic + Rearview Mirror) -->
+<section id="windshield-section">
+    <canvas id="roadCanvas"></canvas>
+    <div class="windshield-top-trim"></div>
+    <div class="a-pillar a-pillar-left"></div>
+    <div class="a-pillar a-pillar-right"></div>
+
+    <!-- Interior Rearview Mirror -->
+    <div class="mirror-housing" id="mirror-housing">
+        <canvas id="mirrorCanvas"></canvas>
+        <div class="mirror-tag">रियरव्यू मिरर</div>
+    </div>
+
+    <!-- Top Windshield HUD -->
+    <div class="windshield-hud">
+        <div class="hud-cluster">
+            <div class="speed-limit-badge" title="गति सीमा">
+                <div id="hud-limit">50</div>
+                <span>km/h</span>
+            </div>
+            <button id="btn-mode-switch" class="top-mini-btn">🛣️ छोटा रोड</button>
+            <button id="btn-tire-dots" class="top-mini-btn active" title="टायर जजमेंट रेड डॉट्स चालू/बंद करें">🔴 टायर डॉट: ON</button>
+            <button id="btn-demo" class="top-mini-btn demo-btn" title="स्टेप-बाय-स्टेप ड्राइविंग डेमो देखें">🎬 डेमो</button>
+        </div>
+        <div class="hud-cluster">
+            <button id="btn-voice" class="top-mini-btn" title="हिन्दी वॉइस प्रशिक्षक">🗣️ आवाज़: बंद</button>
+            <button id="btn-mute" class="top-mini-btn" title="इंजन/हॉर्न ध्वनि">🔊 ध्वनि</button>
+            <button id="btn-fullscreen" class="top-mini-btn" title="फुल स्क्रीन (या सड़क पर डबल क्लिक करें)">⛶ फुल स्क्रीन</button>
+            <button id="btn-report" class="top-mini-btn danger">📋 रिपोर्ट</button>
+        </div>
+    </div>
+
+    <!-- Step-by-Step Interactive Demo Overlay -->
+    <div id="demo-overlay">
+        <div class="demo-header">
+            <span id="demo-step-badge" class="demo-step-badge">स्टेप 1 / 7</span>
+            <span id="demo-title" class="demo-title">तैयारी और न्यूट्रल जांच</span>
+        </div>
+        <div id="demo-desc" class="demo-desc">कार अभी न्यूट्रल (N) में खड़ी है।</div>
+        <div class="demo-progress-track">
+            <div id="demo-progress-fill" class="demo-progress-fill"></div>
+        </div>
+        <div class="demo-controls">
+            <button id="demo-prev" class="demo-ctrl-btn">◀ पिछला</button>
+            <button id="demo-pause" class="demo-ctrl-btn primary">⏸ पॉज़</button>
+            <button id="demo-next" class="demo-ctrl-btn">अगला ▶</button>
+            <button id="demo-exit" class="demo-ctrl-btn exit">✖ डेमो बंद करें (खुद चलाएं)</button>
+        </div>
+    </div>
+
+    <div class="fs-hint">⛶ फुल स्क्रीन के लिए सड़क पर डबल क्लिक करें</div>
+    <div id="toast-msg"></div>
+
+    <!-- Engine Stall Quick Recovery -->
+    <div id="stall-alert">
+        <p>⚠️ इंजन बंद (Stall) हो गया! क्लच दबाएं और इंजन फिर से चालू करें।</p>
+        <button id="btn-quick-start">🔑 इंजन स्टार्ट करें</button>
+    </div>
+</section>
+
+<!-- 2. MARUTI RIGHT-HAND DRIVE (RHD) DASHBOARD -->
+<section id="dashboard">
+    <!-- LEFT: SmartPlay Infotainment + Switches + Steering Color -->
+    <div class="dash-left">
+        <div class="smartplay-header">
+            <div class="ac-vent" title="AC Vent"></div>
+            <div class="smartplay-screen">
+                <div class="sp-top-bar">
+                    <span class="sp-badge">SMARTPLAY प्रशिक्षक</span>
+                    <button id="btn-sp-demo" class="sp-demo-btn" title="स्टेप-बाय-स्टेप डेमो">🎬 डेमो</button>
+                    <div class="sp-stats">
+                        <span>स्कोर: <span id="hud-score" class="sp-score">100</span></span>
+                        <span id="hud-dist" class="sp-dist">0.00 km</span>
+                    </div>
+                </div>
+                <div id="instructor-box">
+                    <span id="inst-icon">🎓</span>
+                    <span id="inst-text">क्लच दबाएं, गियर 1 लगाएं और धीरे से एक्सीलरेटर दबाएं।</span>
+                </div>
+            </div>
+            <div class="ac-vent" title="AC Vent"></div>
+        </div>
+
+        <div class="dash-switches">
+            <button id="btn-ind-left" class="sw-btn" title="बायां इंडिकेटर (Q)"><span>◀</span><span>बायां (Q)</span></button>
+            <button id="btn-hazard" class="sw-btn" title="हज़ार्ड लाइट"><span>⚠️</span><span>हज़ार्ड</span></button>
+            <button id="btn-ind-right" class="sw-btn" title="दायां इंडिकेटर (E)"><span>▶</span><span>दायां (E)</span></button>
+            <button id="btn-headlight" class="sw-btn" title="हेडलाइट/शाम (L)"><span>💡</span><span>लाइट (L)</span></button>
+            <button id="btn-wiper" class="sw-btn" title="वाइपर (P)"><span>🌧️</span><span>वाइपर (P)</span></button>
+        </div>
+
+        <div class="steer-color-bar">
+            <span class="steer-color-label">🎨 स्टीयरिंग रंग:</span>
+            <div class="swatch-group" id="steer-swatches">
+                <button class="color-swatch active" data-color="#1e293b" data-name="क्लासिक ब्लैक" style="background:#1e293b;" title="क्लासिक ब्लैक"></button>
+                <button class="color-swatch" data-color="#dc2626" data-name="स्पोर्ट रेड" style="background:#dc2626;" title="स्पोर्ट रेड"></button>
+                <button class="color-swatch" data-color="#d2b48c" data-name="लग्ज़री टैन" style="background:#d2b48c;" title="लग्ज़री टैन"></button>
+                <button class="color-swatch" data-color="#2563eb" data-name="रॉयल ब्लू" style="background:#2563eb;" title="रॉयल ब्लू"></button>
+                <button class="color-swatch" data-color="#7c3f1d" data-name="वुडन ब्राउन" style="background:#7c3f1d;" title="वुडन ब्राउन"></button>
+                <button class="color-swatch" data-color="#94a3b8" data-name="सिल्वर ग्रे" style="background:#94a3b8;" title="सिल्वर ग्रे"></button>
+                <input type="color" id="custom-steer-color" value="#1e293b" title="कस्टम रंग चुनें" />
+            </div>
+        </div>
+    </div>
+
+    <!-- CENTER: Manual Gear Shifter (Left of Right-Side Steering) -->
+    <div class="dash-center">
+        <div class="center-title">
+            <span>⚙️ गियर बॉक्स</span>
+            <span id="clutch-hint-badge" class="clutch-status-badge">क्लच: छूटा हुआ</span>
+        </div>
+        <div class="gear-grid" id="gear-grid">
+            <button class="gear-btn active" data-gear="0">N</button>
+            <button class="gear-btn" data-gear="1">1</button>
+            <button class="gear-btn" data-gear="2">2</button>
+            <button class="gear-btn" data-gear="3">3</button>
+            <button class="gear-btn" data-gear="4">4</button>
+            <button class="gear-btn" data-gear="5">5</button>
+        </div>
+        <div class="center-actions">
+            <button id="btn-engine" class="engine-btn">🔑 इंजन चालू (ON)</button>
+            <button id="btn-clutch-mode" class="clutch-mode-pill" title="क्लच मोड बदलें">क्लच मोड: टैप (लॉक) / होल्ड</button>
+            <button id="btn-autoclutch" class="assist-toggle" title="नए चालकों के लिए ऑटो-क्लच सहायता">ऑटो-क्लच: OFF</button>
+        </div>
+    </div>
+
+    <!-- RIGHT (DRIVER SIDE): Instrument Cluster + ABC Pedals + RHD Steering -->
+    <div class="dash-right">
+        <div class="instrument-cluster">
+            <div class="gauge-wrap">
+                <span id="cluster-ind-l" class="cluster-ind">◀</span>
+                <canvas id="rpmCanvas" width="56" height="44"></canvas>
+                <div class="digital-readout">
+                    <div id="digital-speed" class="speed-num">0</div>
+                    <div class="speed-unit">km/h</div>
+                </div>
+                <div id="cluster-gear" class="cluster-gear">N</div>
+                <span id="cluster-ind-r" class="cluster-ind">▶</span>
+            </div>
+            <div class="status-leds">
+                <span id="led-eng" class="led green">ENG</span>
+                <span id="led-clutch" class="led">CLU</span>
+                <span id="led-light" class="led">💡</span>
+            </div>
+        </div>
+
+        <!-- Indian RHD Order: Clutch, Brake, Accelerator -->
+        <div class="abc-panel">
+            <button id="btn-clutch" class="abc-btn abc-clutch">
+                <span id="clutch-btn-label">क्लच</span>
+                <div class="clutch-depth-track"><div id="clutch-depth-fill" class="clutch-depth-fill"></div></div>
+                <span class="abc-key">C / Shift</span>
+            </button>
+            <button id="btn-brake" class="abc-btn abc-brake">
+                <span>ब्रेक</span>
+                <span class="abc-key">S / ↓</span>
+            </button>
+            <button id="btn-accel" class="abc-btn abc-accel">
+                <span>एक्सीलरेटर</span>
+                <span class="abc-key">W / ↑</span>
+            </button>
+        </div>
+
+        <!-- Right-Side Maruti 3-Spoke Steering Wheel -->
+        <div class="steering-zone">
+            <button id="btn-steer-left" class="steer-mini-btn" aria-label="बाएं">◀</button>
+            <div id="steering-wrap" class="steering-wheel-wrap" title="स्टीयरिंग घुमाने के लिए ड्रैग करें | बीच में दबाएं हॉर्न के लिए">
+                <svg id="steering-svg" viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="rimG" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop id="rim-stop-1" offset="0%" stop-color="#334155"/>
+                            <stop id="rim-stop-2" offset="50%" stop-color="#0f172a"/>
+                            <stop id="rim-stop-3" offset="100%" stop-color="#1e293b"/>
+                        </linearGradient>
+                        <linearGradient id="silverTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#e2e8f0"/>
+                            <stop offset="100%" stop-color="#64748b"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="84" fill="none" stroke="url(#rimG)" stroke-width="20"/>
+                    <rect id="steer-top-marker" x="96" y="7" width="8" height="18" rx="3" fill="#ef4444"/>
+                    <path d="M 22 98 L 72 98 L 80 115 L 26 115 Z" fill="#334155"/>
+                    <path d="M 178 98 L 128 98 L 120 115 L 174 115 Z" fill="#334155"/>
+                    <path d="M 84 128 L 116 128 L 110 176 L 90 176 Z" fill="url(#silverTrim)"/>
+                    <circle id="horn-pad" cx="100" cy="104" r="34" fill="#111827" stroke="#64748b" stroke-width="3" style="cursor:pointer;"/>
+                    <path d="M 92 94 L 106 94 L 94 104 L 108 104 L 94 114 L 108 114" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="100" y="130" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="700">HORN</text>
+                </svg>
+            </div>
+            <button id="btn-steer-right" class="steer-mini-btn" aria-label="दाएं">▶</button>
+        </div>
+    </div>
+</section>
+
+<!-- 3. START / MODE SELECTION MODAL -->
+<div id="start-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h1 class="modal-title">🚗 मारुति RHD ड्राइविंग प्रशिक्षण सिम्युलेटर</h1>
+        <p class="modal-subtitle">दाईं ओर स्टीयरिंग, क्लच-ब्रेक-एक्सीलरेटर (ABC), टायर रेड डॉट्स और भारतीय सड़क नियमों का अभ्यास</p>
+
+        <div class="mode-grid">
+            <div class="mode-card selected" data-mode="narrow">
+                <h3>🛣️ छोटा रोड (2-लेन)</h3>
+                <p>भारतीय 2-लेन सड़क, सामने से आने वाले वाहन, गति सीमा 50 km/h। बाईं लेन में रहने और सुरक्षित ओवरटेक का अभ्यास।</p>
+            </div>
+            <div class="mode-card" data-mode="highway">
+                <h3>🛣️ हाईवे (3-लेन)</h3>
+                <p>तेज़ 3-लेन हाईवे, सड़क संकेत बोर्ड, गति सीमा 80 km/h और मल्टी-लेन ट्रैफिक।</p>
+            </div>
+        </div>
+
+        <div class="guide-box">
+            <strong style="color:#fbbf24;">🎮 कीबोर्ड और टच नियंत्रण:</strong>
+            <div class="guide-grid">
+                <div><span class="k-tag">C / Shift</span> क्लच (Clutch)</div>
+                <div><span class="k-tag">1 - 5 / N</span> गियर बदलें</div>
+                <div><span class="k-tag">W / ↑</span> एक्सीलरेटर</div>
+                <div><span class="k-tag">S / ↓</span> ब्रेक लगाएं</div>
+                <div><span class="k-tag">A / D</span> या <span class="k-tag">← / →</span> स्टीयरिंग</div>
+                <div><span class="k-tag">Q / E</span> बायां / दायां इंडिकेटर</div>
+                <div><span class="k-tag">H</span> हॉर्न (या स्टीयरिंग का बीच)</div>
+                <div><span class="k-tag">L / P</span> हेडलाइट / वाइपर</div>
+            </div>
+            <p style="margin-top:6px; font-size:11px; color:#94a3b8;">
+                💡 माउस या एक उंगली से चलाने के लिए क्लच पर <b>एक बार टैप</b> करें (लॉक हो जाएगा), फिर गियर चुनें — गियर लगते ही क्लच अपने आप छूट जाएगा।
+            </p>
+        </div>
+
+        <button id="btn-start-game" class="primary-btn">ड्राइविंग प्रशिक्षण शुरू करें 🚦</button>
+        <button id="btn-start-demo" class="secondary-btn">🎬 स्टेप-बाय-स्टेप डेमो देखें (वाहन कैसे चलाएं)</button>
+    </div>
+</div>
+
+<!-- 4. TRAINING REPORT CARD MODAL -->
+<div id="report-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h2 class="modal-title">📋 ड्राइविंग प्रशिक्षण रिपोर्ट कार्ड</h2>
+        <p id="report-sub" class="modal-subtitle">सत्र का मूल्यांकन</p>
+
+        <div id="report-score-ring" class="report-score">
+            <div id="report-score-num" class="report-score-num">100</div>
+            <div style="font-size:10px; color:#94a3b8;">सुरक्षा स्कोर</div>
+        </div>
+
+        <div id="report-metrics"></div>
+
+        <div class="tips-box">
+            <strong style="color:#fbbf24;">💡 प्रशिक्षक के सुझाव:</strong>
+            <ul id="report-tips"></ul>
+        </div>
+
+        <button id="btn-restart" class="primary-btn">फिर से अभ्यास करें 🔄</button>
+    </div>
+</div>
+
+
+
+<script src="script.js"></script></body></html>
