@@ -342,7 +342,7 @@
             box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85), inset 0 2px 0 rgba(255,255,255,0.12);
             z-index: 30;
             display: grid;
-            grid-template-columns: 1.15fr 0.72fr 1.35fr;
+            grid-template-columns: 1.32fr 1.08fr 0.88fr;
             gap: 10px;
             padding: 8px 14px 10px;
         }
@@ -358,8 +358,18 @@
             pointer-events: none;
         }
 
-        /* LEFT: SmartPlay Infotainment + Switches + Steering Color */
+        /* LEFT: ABC Pedals (Clutch, Brake, Accelerator) + Manual Gear Shifter */
         .dash-left {
+            display: grid;
+            grid-template-columns: 1.15fr 0.92fr;
+            gap: 8px;
+            min-width: 0;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        /* CENTER: SmartPlay Infotainment + Switches + Steering Color */
+        .dash-center {
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -521,8 +531,8 @@
             padding: 0;
         }
 
-        /* CENTER: Manual Gear Shifter + Engine + Clutch Controls */
-        .dash-center {
+        /* Manual Gear Shifter + Engine + Clutch Controls (Left Side) */
+        .gear-panel {
             background: linear-gradient(180deg, #161b24, #0d1118);
             border: 1px solid #334155;
             border-radius: 15px;
@@ -637,17 +647,17 @@
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
         }
 
-        /* RIGHT (DRIVER SIDE): Instrument Cluster + ABC Pedals + RHD Steering */
+        /* RIGHT (DRIVER SIDE): Instrument Cluster + RHD Steering */
         .dash-right {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            grid-template-rows: auto 1fr;
-            gap: 6px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
+            gap: 6px;
             min-width: 0;
         }
         .instrument-cluster {
-            grid-column: 1 / 3;
+            width: 100%;
             background: radial-gradient(circle at 50% 40%, #1a2232, #090c12);
             border: 2px solid #3f4a5c;
             border-radius: 18px 18px 10px 10px;
@@ -684,7 +694,7 @@
         .led.amber { background: #78350f; color: #fbbf24; border-color: #f59e0b; }
         .led.red   { background: #7f1d1d; color: #f87171; border-color: #ef4444; }
 
-        /* ABC Pedals on Dashboard (Left-to-Right: Clutch, Brake, Accelerator) */
+        /* ABC Pedals on Dashboard Left Side (Left-to-Right: Clutch, Brake, Accelerator) */
         .abc-panel {
             display: flex;
             align-items: stretch;
@@ -692,6 +702,7 @@
             gap: 6px;
             height: 100%;
             padding: 3px 0;
+            min-width: 0;
         }
         .abc-btn {
             flex: 1;
@@ -756,7 +767,14 @@
         }
 
         /* Right-Side Maruti 3-Spoke Steering Wheel */
-        .steering-zone { display: flex; align-items: center; gap: 5px; }
+        .steering-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex: 1;
+            width: 100%;
+        }
         .steer-mini-btn {
             width: 32px;
             height: 44px;
@@ -922,13 +940,19 @@
         @media (max-width: 900px) {
             #dashboard {
                 height: 252px;
-                grid-template-columns: 1fr 0.65fr 1.35fr;
+                grid-template-columns: 1.3fr 1fr 0.85fr;
                 padding: 6px 8px 8px;
                 gap: 6px;
             }
-            .steering-wheel-wrap { width: 110px; height: 110px; }
+            .dash-left {
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 5px;
+            }
+            .gear-panel { padding: 5px 6px; }
+            .gear-btn { padding: 5px 0; font-size: 12.5px; }
+            .steering-wheel-wrap { width: 112px; height: 112px; }
             .steer-mini-btn { width: 26px; height: 36px; font-size: 13px; }
-            .abc-btn { min-width: 42px; font-size: 9.5px; padding: 5px 2px; }
+            .abc-btn { min-width: 38px; font-size: 9.5px; padding: 5px 2px; }
             .abc-key, .ac-vent, .status-leds { display: none; }
             .sw-btn { font-size: 9px; padding: 4px 1px; }
         }
@@ -939,13 +963,14 @@
             .fs-hint { display: none; }
             #dashboard {
                 height: 274px;
-                grid-template-columns: 0.9fr 1.35fr;
+                grid-template-columns: 1.32fr 0.88fr;
                 grid-template-rows: auto 1fr;
                 padding: 5px 6px 6px;
                 gap: 5px;
             }
-            .dash-left {
+            .dash-center {
                 grid-column: 1 / 3;
+                grid-row: 1;
                 flex-direction: row;
                 flex-wrap: wrap;
                 align-items: stretch;
@@ -956,10 +981,29 @@
             #instructor-box { min-height: 28px; font-size: 10.5px; padding: 3px 5px; }
             .dash-switches { width: 138px; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
             .steer-color-bar { width: 100%; padding: 3px 6px; }
-            .dash-center { padding: 5px; }
-            .gear-btn { padding: 4px 0; font-size: 12px; }
-            .steering-wheel-wrap { width: 92px; height: 92px; }
-            .instrument-cluster { padding: 3px 7px; }
+            .dash-left {
+                grid-column: 1;
+                grid-row: 2;
+                grid-template-columns: 1.12fr 0.88fr;
+                gap: 4px;
+            }
+            .dash-right {
+                grid-column: 2;
+                grid-row: 2;
+                gap: 4px;
+            }
+            .abc-panel { gap: 3px; padding: 1px 0; }
+            .abc-btn { min-width: 32px; font-size: 9px; padding: 4px 1px; border-radius: 9px; }
+            .gear-panel { padding: 4px; gap: 3px; }
+            .center-title { font-size: 9px; flex-wrap: wrap; }
+            .clutch-status-badge { font-size: 8px; padding: 1px 4px; }
+            .gear-btn { padding: 4px 0; font-size: 11.5px; }
+            .engine-btn { padding: 4px; font-size: 9.5px; }
+            .clutch-mode-pill, .assist-toggle { font-size: 8.5px; padding: 2px 3px; }
+            .steering-wheel-wrap { width: 90px; height: 90px; }
+            .steer-mini-btn { width: 22px; height: 32px; font-size: 12px; }
+            .instrument-cluster { padding: 3px 6px; gap: 4px; }
             .speed-num { font-size: 16px; }
+            #rpmCanvas { width: 42px; height: 34px; }
             .mode-grid, .guide-grid { grid-template-columns: 1fr; }
         }

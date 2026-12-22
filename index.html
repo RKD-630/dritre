@@ -71,8 +71,49 @@
 
 <!-- 2. MARUTI RIGHT-HAND DRIVE (RHD) DASHBOARD -->
 <section id="dashboard">
-    <!-- LEFT: SmartPlay Infotainment + Switches + Steering Color -->
+    <!-- LEFT: ABC Pedals (Clutch, Brake, Accelerator) + Manual Gear Shifter -->
     <div class="dash-left">
+        <!-- Indian RHD Order: Clutch, Brake, Accelerator -->
+        <div class="abc-panel">
+            <button id="btn-clutch" class="abc-btn abc-clutch">
+                <span id="clutch-btn-label">क्लच</span>
+                <div class="clutch-depth-track"><div id="clutch-depth-fill" class="clutch-depth-fill"></div></div>
+                <span class="abc-key">C / Shift</span>
+            </button>
+            <button id="btn-brake" class="abc-btn abc-brake">
+                <span>ब्रेक</span>
+                <span class="abc-key">S / ↓</span>
+            </button>
+            <button id="btn-accel" class="abc-btn abc-accel">
+                <span>एक्सीलरेटर</span>
+                <span class="abc-key">W / ↑</span>
+            </button>
+        </div>
+
+        <!-- Manual Gear Shifter -->
+        <div class="gear-panel">
+            <div class="center-title">
+                <span>⚙️ गियर बॉक्स</span>
+                <span id="clutch-hint-badge" class="clutch-status-badge">क्लच: छूटा हुआ</span>
+            </div>
+            <div class="gear-grid" id="gear-grid">
+                <button class="gear-btn active" data-gear="0">N</button>
+                <button class="gear-btn" data-gear="1">1</button>
+                <button class="gear-btn" data-gear="2">2</button>
+                <button class="gear-btn" data-gear="3">3</button>
+                <button class="gear-btn" data-gear="4">4</button>
+                <button class="gear-btn" data-gear="5">5</button>
+            </div>
+            <div class="center-actions">
+                <button id="btn-engine" class="engine-btn">🔑 इंजन चालू (ON)</button>
+                <button id="btn-clutch-mode" class="clutch-mode-pill" title="क्लच मोड बदलें">क्लच मोड: टैप (लॉक) / होल्ड</button>
+                <button id="btn-autoclutch" class="assist-toggle" title="नए चालकों के लिए ऑटो-क्लच सहायता">ऑटो-क्लच: OFF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CENTER: SmartPlay Infotainment + Switches + Steering Color -->
+    <div class="dash-center">
         <div class="smartplay-header">
             <div class="ac-vent" title="AC Vent"></div>
             <div class="smartplay-screen">
@@ -114,28 +155,7 @@
         </div>
     </div>
 
-    <!-- CENTER: Manual Gear Shifter (Left of Right-Side Steering) -->
-    <div class="dash-center">
-        <div class="center-title">
-            <span>⚙️ गियर बॉक्स</span>
-            <span id="clutch-hint-badge" class="clutch-status-badge">क्लच: छूटा हुआ</span>
-        </div>
-        <div class="gear-grid" id="gear-grid">
-            <button class="gear-btn active" data-gear="0">N</button>
-            <button class="gear-btn" data-gear="1">1</button>
-            <button class="gear-btn" data-gear="2">2</button>
-            <button class="gear-btn" data-gear="3">3</button>
-            <button class="gear-btn" data-gear="4">4</button>
-            <button class="gear-btn" data-gear="5">5</button>
-        </div>
-        <div class="center-actions">
-            <button id="btn-engine" class="engine-btn">🔑 इंजन चालू (ON)</button>
-            <button id="btn-clutch-mode" class="clutch-mode-pill" title="क्लच मोड बदलें">क्लच मोड: टैप (लॉक) / होल्ड</button>
-            <button id="btn-autoclutch" class="assist-toggle" title="नए चालकों के लिए ऑटो-क्लच सहायता">ऑटो-क्लच: OFF</button>
-        </div>
-    </div>
-
-    <!-- RIGHT (DRIVER SIDE): Instrument Cluster + ABC Pedals + RHD Steering -->
+    <!-- RIGHT (DRIVER SIDE): Instrument Cluster + RHD Steering -->
     <div class="dash-right">
         <div class="instrument-cluster">
             <div class="gauge-wrap">
@@ -153,23 +173,6 @@
                 <span id="led-clutch" class="led">CLU</span>
                 <span id="led-light" class="led">💡</span>
             </div>
-        </div>
-
-        <!-- Indian RHD Order: Clutch, Brake, Accelerator -->
-        <div class="abc-panel">
-            <button id="btn-clutch" class="abc-btn abc-clutch">
-                <span id="clutch-btn-label">क्लच</span>
-                <div class="clutch-depth-track"><div id="clutch-depth-fill" class="clutch-depth-fill"></div></div>
-                <span class="abc-key">C / Shift</span>
-            </button>
-            <button id="btn-brake" class="abc-btn abc-brake">
-                <span>ब्रेक</span>
-                <span class="abc-key">S / ↓</span>
-            </button>
-            <button id="btn-accel" class="abc-btn abc-accel">
-                <span>एक्सीलरेटर</span>
-                <span class="abc-key">W / ↑</span>
-            </button>
         </div>
 
         <!-- Right-Side Maruti 3-Spoke Steering Wheel -->
